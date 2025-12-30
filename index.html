@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing api for summarizing ai</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            color: #333;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #1a73e8;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        select, button {
+            padding: 10px;
+            font-size: 16px;
+            margin-right: 10px;
+            border-radius: 8px;
+        }
+        button {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1557b0;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            white-space: pre-wrap;
+        }
+        #status {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI text summarizer testing</h1>
+    <p>Paste any long text below and get an instant summary using built-in browser AI!</p>
+    
+    <textarea id="inputText" placeholder="Paste your long article, story, or text here..."></textarea>
+    
+    <label>Summary Type:
+        <select id="type">
+            <option value="tldr">TL;DR (Quick summary)</option>
+            <option value="keyPoints">Key Points (Bullets)</option>
+            <option value="headline">Headline</option>
+            <option value="teaser">Teaser</option>
+        </select>
+    </label>
+    
+    <label>Length:
+        <select id="length">
+            <option value="short">Short</option>
+            <option value="medium" selected>Medium</option>
+            <option value="long">Long</option>
+        </select>
+    </label>
+    
+    <button onclick="summarize()">Generate Summary</button>
+    
+    <p id="status"></p>
+    <div id="result"></div>
+
+    <script>
+        async function summarize() {
+            const text = document.getElementById('inputText').value.trim();
+            const type = document.getElementById('type').value;
+            const length = document.getElementById('length').value;
+            const status = document.getElementById('status');
+            const result = document.getElementById('result');
+
+            if (!text) {
+                status.textContent = "Please enter some text!";
+                result.innerHTML = "";
+                return;
+            }
+
+            status.textContent = "Checking browser support...";
+            result.innerHTML = "";
+
+            if (!('Summarizer' in self)) {
+                status.textContent = "Sorry! Your browser doesn't support the Summarizer API yet. Try latest Chrome on desktop.";
+                return;
+            }
+
+            status.textContent = "Creating AI summarizer (may download model first time)...";
+
+            try {
+                const summarizer = await Summarizer.create({
+                    type: type,
+                    length: length,
+                    format: 'markdown'  // Or 'plainText'
+                });
+
+                status.textContent = "Summarizing... (this happens on your device only)";
+                const summary = await summarizer.summarize(text);
+
+                result.innerHTML = `<strong>Summary:</strong><br><br>${summary.replace(/\n/g, '<br>')}`;
+                status.textContent = "Done!";
+            } catch (error) {
+                status.textContent = "Error: " + error.message;
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
